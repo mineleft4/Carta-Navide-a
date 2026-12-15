@@ -1,0 +1,262 @@
+/* ==========================================
+   Base y escena
+   ========================================== */
+:root {
+  --bg-top: #050d1a;
+  --bg-mid: #0a1f3a;
+  --bg-bot: #132a45;
+  --snow: #eef6ff;
+  --gold: #f9d976;
+  --gold-soft: #ffe9a8;
+  --text: #f6f9ff;
+  --text-muted: #c9d9ee;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  background: var(--bg-top);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
+  isolation: isolate;
+}
+
+/* ==========================================
+   Capas de canvas
+   ========================================== */
+#sky,
+#tree {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#sky {
+  z-index: 1;
+}
+
+#tree {
+  z-index: 3;
+}
+
+/* ==========================================
+   Suelo de nieve
+   ========================================== */
+.ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  min-height: 120px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.snow-hill {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 160%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  transform: translateX(-50%);
+}
+
+.snow-hill--back {
+  height: 100%;
+  background: linear-gradient(180deg, #dbeaf8 0%, #c5d9ed 100%);
+  opacity: 0.55;
+  bottom: 18px;
+  width: 180%;
+}
+
+.snow-hill--front {
+  height: 75%;
+  background: linear-gradient(180deg, #f4faff 0%, #dcebf9 100%);
+  box-shadow: 0 -8px 30px rgba(180, 210, 255, 0.25);
+}
+
+/* ==========================================
+   Mensaje
+   ========================================== */
+.message {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 4.5vh, 48px);
+  transform: translateX(-50%) translateY(16px);
+  width: min(90vw, 520px);
+  text-align: center;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 1.4s ease, transform 1.4s ease;
+  pointer-events: none;
+  padding: 0 12px;
+}
+
+.message.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.message__pre {
+  font-size: clamp(0.8rem, 2.6vw, 1.05rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.message__title {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(2.8rem, 11vw, 5.2rem);
+  line-height: 1.05;
+  color: var(--gold-soft);
+  text-shadow:
+    0 0 10px rgba(249, 217, 118, 0.8),
+    0 0 30px rgba(249, 217, 118, 0.5),
+    0 4px 18px rgba(0, 0, 0, 0.35);
+  margin-bottom: 10px;
+  font-weight: 400;
+}
+
+.message__sub {
+  font-size: clamp(0.78rem, 2.4vw, 1rem);
+  color: #dbe9fb;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* ==========================================
+   Botón repetir
+   ========================================== */
+.replay {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  right: max(14px, env(safe-area-inset-right, 14px));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 25, 50, 0.45);
+  color: #eef5ff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.6s ease, transform 0.6s ease, background 0.25s ease;
+  pointer-events: none;
+}
+
+.replay.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.replay:hover {
+  background: rgba(20, 45, 85, 0.7);
+}
+
+.replay:active {
+  transform: scale(0.97);
+}
+
+.replay:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.replay svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   Ajustes móviles
+   ========================================== */
+@media (max-width: 480px) {
+  .ground {
+    height: 18vh;
+    min-height: 100px;
+  }
+
+  .message {
+    bottom: clamp(14px, 3.5vh, 32px);
+  }
+
+  .replay span {
+    display: none;
+  }
+
+  .replay {
+    padding: 10px;
+    width: 42px;
+    height: 42px;
+    justify-content: center;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .message__title {
+    font-size: clamp(2rem, 8vh, 3.2rem);
+  }
+  .message__pre {
+    font-size: 0.7rem;
+    margin-bottom: 2px;
+  }
+  .message__sub {
+    display: none;
+  }
+  .ground {
+    height: 16vh;
+    min-height: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message,
+  .replay {
+    transition: opacity 0.3s ease;
+    transform: translateX(-50%) translateY(0);
+  }
+  .replay {
+    transform: none;
+  }
+}
